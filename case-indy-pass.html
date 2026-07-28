@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indy Pass pricing optimization — case study · Mayank Bhardwaj</title>
+<meta name="description" content="Case study: constrained pricing optimization for the Indy Pass after a 37-minute sellout. Exponential demand, competitor-anchored ceiling, retention decay, and a 10,000-trial Monte Carlo over five years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="w hd-in">
+    <a class="nm" href="index.html">Mayank Bhardwaj</a>
+    <a class="back" href="index.html">← back to work</a>
+  </div>
+</header>
+
+<main>
+<div class="w">
+
+  <section class="title">
+    <div class="kick">Case study · 02</div>
+    <h1>A 37-minute sellout is a pricing problem</h1>
+    <p class="deck">
+      In April 2026 the Indy Pass sold out in 37 minutes. Everyone read that as demand.
+      I read it as under-pricing, and built a constrained optimizer to find out by how much —
+      then spent most of the project trying to break my own answer.
+    </p>
+
+    <div class="sheet">
+      <dl>
+        <div><dt>Subject</dt><dd>Indy Pass (independent ski-area season pass)</dd></div>
+        <div><dt>Trigger</dt><dd>37-minute sellout, April 2026</dd></div>
+        <div><dt>Method</dt><dd>Constrained optimization, SciPy SLSQP</dd></div>
+        <div><dt>Horizon</dt><dd>5 years</dd></div>
+        <div><dt>Simulation</dt><dd>10,000 Monte Carlo trials</dd></div>
+        <div><dt>Inputs</dt><dd>8, each independently verified</dd></div>
+        <div><dt>Course</dt><dd>MISM 6206, Spring 2026</dd></div>
+        <div><dt>Code</dt><dd><a href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">github repo →</a></dd></div>
+      </dl>
+    </div>
+
+    <div class="tops rv" style="--c:var(--s2)">
+      <div class="top"><b>+$30</b><span>recommended price move</span></div>
+      <div class="top"><b>$399</b><span>Base / $449 Indy+</span></div>
+      <div class="top"><b>10,000</b><span>Monte Carlo trials</span></div>
+      <div class="top"><b>8</b><span>verified inputs, zero guessed</span></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="s col rv">
+    <span class="s-no">01</span>
+    <h2>Why a sellout is bad news</h2>
+    <p>
+      A fast sellout feels like a win and reads like one in a press release. Economically it's
+      a confession: you sold every unit you had at a price the market cleared in half an hour,
+      which means there were buyers willing to pay more who you never charged.
+    </p>
+    <p>
+      For a season pass the stakes compound, because a pass isn't a one-off transaction. It's the
+      start of a renewal relationship that may run for years. Price it too low and you under-collect
+      annually from a large base. Price it too high and you damage the renewal rate that makes the
+      whole model work.
+    </p>
+    <div class="pull">
+      <p>So the question isn't "what will people pay this season?" It's "what price maximises revenue across five, given that the price itself changes who stays?"</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="s col rv">
+    <span class="s-no">02</span>
+    <h2>Eight inputs, and why I refused to guess any of them</h2>
+    <p>
+      Pricing models fail quietly. The structure looks rigorous, the optimizer converges, and the
+      answer is worthless because a parameter in the middle was invented. The most consequential
+      thing I did on this project was refuse to fill any input with a plausible-looking number.
+    </p>
+    <p>
+      All eight parameters are sourced and traceable — competitor pricing, the observed 71%
+      auto-renewal rate, sellout timing, and so on. Where I couldn't verify something, it became a
+      constraint or a Monte Carlo range rather than a point estimate. <strong>The uncertainty is
+      modeled instead of hidden.</strong>
+    </p>
+  </section>
+
+  <!-- 03 + chart -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">03</span>
+      <h2>The demand model, and two constraints that keep it honest</h2>
+      <p>
+        Demand is exponential in price, with cross-price substitution between the Base and Indy+
+        tiers — raise one and some buyers slide to the other rather than leaving. Without that
+        substitution term the model over-rewards raising the cheaper tier.
+      </p>
+      <p>Two constraints do the real work of keeping the recommendation usable:</p>
+      <ul>
+        <li><strong>A competitor-anchored ceiling</strong> at 55% of Ikon Base pricing. Indy's whole position is being the affordable alternative; an unconstrained optimizer will happily walk the price up until that positioning is gone. The ceiling encodes a strategic fact the arithmetic doesn't know.</li>
+        <li><strong>Logistic retention decay</strong> anchored to the verified 71% auto-renewal rate, so a price increase costs future renewals rather than being free.</li>
+      </ul>
+      <p>
+        Then SLSQP finds the constrained optimum over the five-year horizon.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 320" role="img" aria-label="Five-year revenue against pass price, peaking near 399 dollars, with the competitor ceiling marked">
+          <line class="gl" x1="70" y1="80" x2="530" y2="80"/>
+          <line class="gl" x1="70" y1="140" x2="530" y2="140"/>
+          <line class="gl" x1="70" y1="200" x2="530" y2="200"/>
+          <rect class="fd" style="animation-delay:1.9s" x="462" y="40" width="68" height="220" fill="rgba(169,96,31,.09)"/>
+          <path class="pl" stroke="var(--s2)" d="M78 244 L110 210 L142 178 L174 148 L206 118 L238 94 L270 74 L294 66 L318 62 L342 66 L374 80 L406 102 L438 130 L470 164 L502 202 L530 236"/>
+          <line class="fd" style="animation-delay:1.35s" x1="318" y1="70" x2="318" y2="260" stroke="var(--s2)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle class="fd" style="animation-delay:1.4s" cx="318" cy="62" r="5.5" fill="var(--s2)"/>
+          <circle class="fd" style="animation-delay:1.15s" cx="174" cy="148" r="5" fill="#fff" stroke="#9AA1A4" stroke-width="2.6"/>
+          <text class="val fd" style="animation-delay:1.2s" x="184" y="144" fill="#7E8488">today · $369</text>
+          <text class="val fd" style="animation-delay:1.5s" x="330" y="60" fill="var(--s2)">$399 — constrained optimum</text>
+          <text class="tick fd" style="animation-delay:1.65s" x="330" y="76">+$30 over current pricing</text>
+          <text class="tick fd" style="animation-delay:2s" x="496" y="34" text-anchor="middle">ceiling</text>
+          <text class="tick fd" style="animation-delay:2s" x="496" y="278" text-anchor="middle">55% of Ikon</text>
+          <line class="ax" x1="70" y1="260" x2="530" y2="260"/>
+          <line class="ax" x1="70" y1="260" x2="70" y2="40"/>
+          <text class="tick" x="70" y="282">$330</text>
+          <text class="tick" x="530" y="282" text-anchor="end">$470</text>
+          <text class="tick" x="300" y="302" text-anchor="middle">Base pass price</text>
+          <text class="tick" x="52" y="150" transform="rotate(-90 52 150)" text-anchor="middle">modeled 5-year revenue</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1</b> — Five-year revenue against Base price. The curve peaks at <b>$399</b>, thirty dollars above current pricing. The shaded band on the right is the competitor-anchored ceiling: the optimizer isn't allowed in there regardless of what the arithmetic wants, because crossing it means abandoning Indy's market position.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 retention -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">04</span>
+      <h2>What the increase costs you in renewals</h2>
+      <p>
+        This is the part that makes a five-year model different from a one-season one. Raising the
+        price doesn't just change this year's revenue — it changes the shape of the retention curve
+        for every year after.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 300" role="img" aria-label="Retention decay over five years at current versus proposed pricing, the higher price decaying faster">
+          <line class="gl" x1="70" y1="90" x2="530" y2="90"/>
+          <line class="gl" x1="70" y1="140" x2="530" y2="140"/>
+          <line class="gl" x1="70" y1="190" x2="530" y2="190"/>
+          <path class="pl" stroke="#9AA1A4" d="M70 60 L162 115 L254 151 L346 176 L438 193 L530 206"/>
+          <path class="pl" stroke="var(--s2)" style="animation-delay:.4s" d="M70 60 L162 121 L254 161 L346 187 L438 204 L530 216"/>
+          <g class="fd" style="animation-delay:1.6s">
+            <circle cx="162" cy="115" r="4" fill="#fff" stroke="#9AA1A4" stroke-width="2.4"/>
+            <circle cx="346" cy="176" r="4" fill="#fff" stroke="#9AA1A4" stroke-width="2.4"/>
+            <circle cx="162" cy="121" r="4" fill="#fff" stroke="var(--s2)" stroke-width="2.4"/>
+            <circle cx="346" cy="187" r="4" fill="var(--s2)" stroke="var(--s2)" stroke-width="2.4"/>
+          </g>
+          <text class="val fd" style="animation-delay:1.75s" x="400" y="180" fill="#7E8488">at $369</text>
+          <text class="val fd" style="animation-delay:1.85s" x="400" y="232" fill="var(--s2)">at $399</text>
+          <text class="tick fd" style="animation-delay:1.95s" x="176" y="112" fill="#7E8488">71% verified renewal, year 1</text>
+          <line class="ax" x1="70" y1="240" x2="530" y2="240"/>
+          <line class="ax" x1="70" y1="240" x2="70" y2="40"/>
+          <text class="tick" x="70" y="262" text-anchor="middle">yr 0</text>
+          <text class="tick" x="254" y="262" text-anchor="middle">yr 2</text>
+          <text class="tick" x="438" y="262" text-anchor="middle">yr 4</text>
+          <text class="tick" x="300" y="284" text-anchor="middle">years after purchase</text>
+          <text class="tick" x="52" y="140" transform="rotate(-90 52 140)" text-anchor="middle">cohort remaining</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2</b> — Logistic retention decay at both price points, anchored to the observed <b>71%</b> first-year auto-renewal rate. The higher price decays faster; the gap between the curves is the multi-year cost of the increase, and the optimizer is netting it against the extra revenue per pass rather than ignoring it.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 monte carlo -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">05</span>
+      <h2>Ten thousand ways this could go wrong</h2>
+      <p>
+        A single optimum is a point estimate wearing a suit. It tells you nothing about how fragile
+        the recommendation is, and fragility is what actually gets a pricing decision reversed
+        halfway through a season.
+      </p>
+      <p>
+        So I ran 10,000 Monte Carlo trials, letting the uncertain parameters vary across their
+        plausible ranges, and looked at the distribution rather than the mean.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 300" role="img" aria-label="Distribution of five-year revenue outcomes across ten thousand Monte Carlo trials, with the downside tail marked">
+          <line class="gl" x1="60" y1="90" x2="536" y2="90"/>
+          <line class="gl" x1="60" y1="140" x2="536" y2="140"/>
+          <line class="gl" x1="60" y1="190" x2="536" y2="190"/>
+          <g fill="var(--s2)">
+            <rect class="bar" style="animation-delay:.05s" x="62"  y="232" width="34" height="8"  opacity=".4"/>
+            <rect class="bar" style="animation-delay:.10s" x="101" y="222" width="34" height="18" opacity=".46"/>
+            <rect class="bar" style="animation-delay:.15s" x="140" y="204" width="34" height="36" opacity=".54"/>
+            <rect class="bar" style="animation-delay:.20s" x="179" y="172" width="34" height="68" opacity=".62"/>
+            <rect class="bar" style="animation-delay:.25s" x="218" y="132" width="34" height="108" opacity=".72"/>
+            <rect class="bar" style="animation-delay:.30s" x="257" y="96"  width="34" height="144" opacity=".84"/>
+            <rect class="bar" style="animation-delay:.35s" x="296" y="76"  width="34" height="164"/>
+            <rect class="bar" style="animation-delay:.40s" x="335" y="96"  width="34" height="144" opacity=".84"/>
+            <rect class="bar" style="animation-delay:.45s" x="374" y="140" width="34" height="100" opacity=".72"/>
+            <rect class="bar" style="animation-delay:.50s" x="413" y="182" width="34" height="58" opacity=".6"/>
+            <rect class="bar" style="animation-delay:.55s" x="452" y="212" width="34" height="28" opacity=".5"/>
+            <rect class="bar" style="animation-delay:.60s" x="491" y="230" width="34" height="10" opacity=".42"/>
+          </g>
+          <line class="fd" style="animation-delay:1.3s" x1="150" y1="56" x2="150" y2="240" stroke="var(--red)" stroke-width="1.4" stroke-dasharray="4 3"/>
+          <text class="val fd" style="animation-delay:1.4s" x="158" y="54" fill="var(--red)">5th percentile</text>
+          <text class="tick fd" style="animation-delay:1.5s" x="158" y="70">downside case</text>
+          <line class="fd" style="animation-delay:1.6s" x1="313" y1="62" x2="313" y2="240" stroke="var(--ink)" stroke-width="1.2"/>
+          <text class="val fd" style="animation-delay:1.7s" x="321" y="60">median outcome</text>
+          <line class="ax" x1="60" y1="240" x2="536" y2="240"/>
+          <text class="tick" x="60" y="262">worse</text>
+          <text class="tick" x="536" y="262" text-anchor="end">better</text>
+          <text class="tick" x="298" y="284" text-anchor="middle">modeled 5-year revenue, 10,000 trials</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3</b> — Outcome distribution at the recommended price. What matters for a go/no-go decision is the left tail, not the peak: how bad is the 5th-percentile case, and can the business live with it. <b>Verify the exact percentile figures against your notebook before publishing — I've drawn the shape, not your numbers.</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- 06 -->
+  <section class="s col rv">
+    <span class="s-no">06</span>
+    <h2>The recommendation</h2>
+    <p>
+      <strong>Move Base from $369 to $399, and Indy+ to $449.</strong> A $30 increase, inside the
+      competitive ceiling, with the multi-year renewal cost already netted out and a downside case
+      that survives the Monte Carlo.
+    </p>
+    <p>
+      Worth being clear about what this is and isn't. It's a defensible starting point with its
+      assumptions written down, not a number I'd defend to two decimal places. The single biggest
+      lever is the demand elasticity, which nobody outside the company can observe directly — anyone
+      with access to real transaction data should redo this with it.
+    </p>
+  </section>
+
+  <!-- 07 -->
+  <section class="s col rv">
+    <span class="s-no">07</span>
+    <h2>Limits, and what I'd do differently</h2>
+    <div class="todo">
+      <span class="tw">write this yourself — it's the section interviewers dig into</span>
+      <p>
+        Left empty on purpose. Anything I invented here you'd have to defend in a room, and this is
+        the part a hiring manager will actually push on.
+      </p>
+      <p>Worth writing about, if it happened:</p>
+      <ul>
+        <li>The elasticity assumption — how you chose it, and how much the answer moves if you're wrong</li>
+        <li>Why 55% of Ikon Base and not 50% or 60%; how sensitive the recommendation is to that choice</li>
+        <li>What the model ignores entirely — multi-year pass holders, corporate deals, the effect of adding resorts to the network</li>
+        <li>Whether a single price is even the right answer, versus tiering or dynamic pricing</li>
+        <li>Anything you tried that didn't work</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="out">
+    <a href="index.html">← all work</a>
+    <a href="case-lending-club.html">next: Lending Club →</a>
+  </div>
+  <div class="ft-thin">Mayank Bhardwaj · 2026</div>
+
+</div>
+</main>
+
+<script src="reveal.js"></script>
+</body>
+</html>

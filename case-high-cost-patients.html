@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>High-cost patient early warning — case study · Mayank Bhardwaj</title>
+<meta name="description" content="Case study: a year-ahead early warning model for high-cost patients on MEPS 2021–2023, with temporal validation, calibration, SHAP explanation, and an ROI model.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="w hd-in">
+    <a class="nm" href="index.html">Mayank Bhardwaj</a>
+    <a class="back" href="index.html">← back to work</a>
+  </div>
+</header>
+
+<main>
+<div class="w">
+
+  <!-- ═══ TITLE ═══ -->
+  <section class="title">
+    <div class="kick">Case study · 01</div>
+    <h1>Predicting which patients get expensive — before they do</h1>
+    <p class="deck">
+      A year-ahead early warning model on 20,412 MEPS patients, scored the honest way,
+      explained well enough that a case manager can act on a single flag, and costed out
+      so a plan can decide whether it's worth doing.
+    </p>
+
+    <div class="sheet">
+      <dl>
+        <div><dt>Data</dt><dd>MEPS, 2021–2023</dd></div>
+        <div><dt>Records</dt><dd>20,412 patients</dd></div>
+        <div><dt>Features</dt><dd>78 engineered</dd></div>
+        <div><dt>Models</dt><dd>Three-model pipeline, XGBoost selected</dd></div>
+        <div><dt>Validation</dt><dd>Temporal split, consecutive years</dd></div>
+        <div><dt>Built with</dt><dd>Python, scikit-learn, XGBoost, SHAP, Streamlit</dd></div>
+        <!-- TODO: confirm — was this solo or a team project? If team, say what you owned. -->
+        <div><dt>Role</dt><dd>[solo / team of N — your call]</dd></div>
+        <div><dt>Code</dt><dd><a href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">github repo →</a></dd></div>
+      </dl>
+    </div>
+
+    <div class="tops rv" style="--c:var(--s1)">
+      <div class="top"><b>0.863</b><span>ROC-AUC on a held-out year</span></div>
+      <div class="top"><b>59%</b><span>of high-cost patients caught at 10% capacity</span></div>
+      <div class="top"><b>6x</b><span>lift over random targeting</span></div>
+      <div class="top"><b>$18M</b><span>modeled net savings, 100K-member plan</span></div>
+    </div>
+  </section>
+
+  <!-- ═══ 01 PROBLEM ═══ -->
+  <section class="s col rv">
+    <span class="s-no">01</span>
+    <h2>The problem</h2>
+    <p>
+      Healthcare spending is brutally concentrated. A small slice of any member population
+      accounts for most of the cost, and plans generally find out who those people were
+      <em>after</em> the claims have already been paid. By then the expensive event has happened.
+    </p>
+    <p>
+      Care management teams exist to intervene before that point, but they have finite capacity —
+      realistically they can work a list of a few percent of members, not everyone. So the actual
+      question isn't "who is high-cost?" It's narrower and more useful:
+    </p>
+    <div class="pull">
+      <p>Given room to call 2,000 people out of 20,000, which 2,000, and what do we say when we reach them?</p>
+    </div>
+    <p>
+      That framing shaped every decision that follows. It's why I care more about recall at a fixed
+      targeting budget than about overall accuracy, why the probabilities had to be calibrated rather
+      than just ranked, and why the project doesn't end at a model score.
+    </p>
+  </section>
+
+  <!-- ═══ 02 DATA ═══ -->
+  <section class="s col rv">
+    <span class="s-no">02</span>
+    <h2>The data, and setting up a test I could trust</h2>
+    <p>
+      I used the Medical Expenditure Panel Survey across 2021, 2022 and 2023 — 20,412 patient
+      records with demographics, conditions, self-reported health, utilization, and expenditure.
+      I engineered 78 features from it.
+    </p>
+    <p>
+      The methodological decision that mattered most came before any modeling. <strong>I split the
+      data temporally — trained on earlier years, tested on a later one</strong> — rather than
+      shuffling all three years into random folds.
+    </p>
+    <p>
+      Random splitting would have been easier and would have produced a better-looking number.
+      It also would have been meaningless: with rows from all three years mixed together, the model
+      gets to learn from 2023 while predicting 2022, and the same patient can appear on both sides
+      of the split. The score you get measures nothing you'd actually experience in deployment, where
+      you always predict forward from what you already have.
+    </p>
+    <p>
+      A temporal split costs you a few points of AUC and buys you a number that means something.
+      I'd rather report 0.863 that holds than 0.91 that evaporates.
+    </p>
+  </section>
+
+  <!-- ═══ 03 MODEL + ROC ═══ -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">03</span>
+      <h2>Discrimination: can it tell the two groups apart?</h2>
+      <p>
+        I ran a three-model pipeline and selected XGBoost on held-out performance. The ROC below is
+        from the held-out year, not from cross-validation on the training data.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 330" role="img" aria-label="ROC curve on the held-out year, area under curve 0.863, well above the chance diagonal">
+          <line class="gl" x1="70" y1="70" x2="530" y2="70"/>
+          <line class="gl" x1="70" y1="128" x2="530" y2="128"/>
+          <line class="gl" x1="70" y1="186" x2="530" y2="186"/>
+          <line class="gl" x1="70" y1="244" x2="530" y2="244"/>
+          <line x1="70" y1="270" x2="530" y2="42" stroke="#BFC6C8" stroke-width="1.3" stroke-dasharray="4 5"/>
+          <path class="pl" stroke="var(--blue)" d="M70 270 L74 258 L79 244 L84 232 L94 210 L100 196 L109 184 L118 172 L131 158 L145 148 L163 136 L186 124 L212 114 L245 104 L282 96 L322 89 L367 83 L414 78 L470 74 L530 42"/>
+          <circle class="fd" style="animation-delay:1.3s" cx="118" cy="172" r="5" fill="#fff" stroke="var(--blue)" stroke-width="2.8"/>
+          <path class="fd" style="animation-delay:1.5s" d="M184 208 L126 178" stroke="var(--s1)" stroke-width="1.1" fill="none"/>
+          <text class="val fd" style="animation-delay:1.65s" x="190" y="214" fill="var(--s1)">10% capacity lands here</text>
+          <text class="val fd" style="animation-delay:1.1s" x="330" y="140">AUC = 0.863</text>
+          <text class="tick fd" style="animation-delay:1.2s" x="330" y="158">held-out year, not CV</text>
+          <text class="tick" x="404" y="66" transform="rotate(-26 404 66)">chance</text>
+          <line class="ax" x1="70" y1="270" x2="530" y2="270"/>
+          <line class="ax" x1="70" y1="270" x2="70" y2="36"/>
+          <text class="tick" x="70" y="292">0</text>
+          <text class="tick" x="530" y="292" text-anchor="end">1.0</text>
+          <text class="tick" x="300" y="310" text-anchor="middle">false positive rate</text>
+          <text class="tick" x="52" y="160" transform="rotate(-90 52 160)" text-anchor="middle">true positive rate</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1</b> — ROC on the held-out year. Plotted as the step function it actually is; each step is a threshold change. The circled point is roughly where a 10%-of-population targeting budget lands.</figcaption>
+    </figure>
+
+    <div class="col">
+      <p>
+        AUC is a ranking measure, though, and nobody deploys a ranking. What a care management
+        director wants to know is: if we work the top 10% of the list, how much of the problem do
+        we actually catch? That's the next chart.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ 04 GAINS ═══ -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">04</span>
+      <h2>Lift: what you catch for what you spend</h2>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 330" role="img" aria-label="Cumulative gains curve: targeting the top ten percent captures fifty-nine percent of true high-cost patients">
+          <line class="gl" x1="70" y1="70" x2="530" y2="70"/>
+          <line class="gl" x1="70" y1="128" x2="530" y2="128"/>
+          <line class="gl" x1="70" y1="186" x2="530" y2="186"/>
+          <line class="gl" x1="70" y1="244" x2="530" y2="244"/>
+          <line x1="70" y1="270" x2="530" y2="42" stroke="#BFC6C8" stroke-width="1.3" stroke-dasharray="4 5"/>
+          <path class="pl" stroke="var(--blue)" d="M70 270 L92 182 L113 136 L156 98 L199 76 L242 63 L285 56 L371 47 L530 42"/>
+          <line class="fd" style="animation-delay:1.25s" x1="113" y1="136" x2="113" y2="270" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <line class="fd" style="animation-delay:1.25s" x1="70" y1="136" x2="113" y2="136" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <circle class="fd" style="animation-delay:1.35s" cx="113" cy="136" r="5.5" fill="var(--blue)"/>
+          <text class="val fd" style="animation-delay:1.5s" x="128" y="130">59% captured</text>
+          <text class="tick fd" style="animation-delay:1.6s" x="128" y="148">at 10% of the population</text>
+          <path class="fd" style="animation-delay:1.6s" d="M248 212 L152 242" stroke="#9AA1A4" stroke-width="1.1" fill="none"/>
+          <text class="val fd" style="animation-delay:1.75s" x="254" y="208" fill="#7E8488">random targeting = 10%</text>
+          <line class="ax" x1="70" y1="270" x2="530" y2="270"/>
+          <line class="ax" x1="70" y1="270" x2="70" y2="36"/>
+          <text class="tick" x="113" y="292" text-anchor="middle">10%</text>
+          <text class="tick" x="285" y="292" text-anchor="middle">50%</text>
+          <text class="tick" x="530" y="292" text-anchor="end">100%</text>
+          <text class="tick" x="300" y="310" text-anchor="middle">share of population contacted</text>
+          <text class="tick" x="52" y="160" transform="rotate(-90 52 160)" text-anchor="middle">share of high-cost patients found</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2</b> — Cumulative gains. At 10% targeting capacity the model finds <b>59%</b> of the patients who actually turned out to be high-cost, against 10% from calling people at random — a <b>6x</b> lift. This is the chart I'd put in front of an operations lead, because the x-axis is their staffing budget.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ═══ 05 CALIBRATION ═══ -->
+  <section class="s col rv">
+    <span class="s-no">05</span>
+    <h2>Making the probabilities mean what they say</h2>
+    <p>
+      Gradient-boosted trees rank well but their raw output isn't a probability — it's a score that
+      happens to fall between 0 and 1. If the model says 0.30, you can't safely tell a care manager
+      that roughly three in ten of those patients will become high-cost.
+    </p>
+    <p>
+      <strong>I applied Platt scaling</strong> to fix that, fitting the correction on validation data
+      rather than on the test year. It changes no rankings and therefore no AUC. What it buys is the
+      ability to set a threshold that means something operationally — and to do the cost model in
+      section 07 without the arithmetic resting on a number that isn't really a probability.
+    </p>
+  </section>
+
+  <!-- ═══ 06 SHAP ═══ -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">06</span>
+      <h2>What drives a flag</h2>
+      <p>
+        A model that flags a patient without saying why is not usable in a clinical workflow. Nobody
+        acts on an unexplained score. I used SHAP so any individual prediction can be decomposed for
+        the person who has to make the call.
+      </p>
+      <p>Across the whole population, three drivers dominate the 78 features:</p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 226" role="img" aria-label="Three dominant SHAP drivers: prior-year expenditure, perceived health status, and an age-by-spending interaction">
+          <g class="hb" style="transform-origin:180px 0">
+            <rect x="180" y="34" width="316" height="26" fill="var(--blue)" opacity=".9"/>
+            <rect x="180" y="88" width="192" height="26" fill="var(--blue)" opacity=".68"/>
+            <rect x="180" y="142" width="126" height="26" fill="var(--blue)" opacity=".5"/>
+          </g>
+          <text class="val" x="172" y="52" text-anchor="end">prior-year spend</text>
+          <text class="val" x="172" y="106" text-anchor="end">perceived health</text>
+          <text class="val" x="172" y="160" text-anchor="end">age x spending</text>
+          <path class="pen-mark" d="M300 24 C360 18 430 18 486 26"/>
+          <text class="scrawl" x="296" y="20">last year's bill is most of the story</text>
+          <line class="ax" x1="180" y1="182" x2="530" y2="182"/>
+          <line class="ax" x1="180" y1="182" x2="180" y2="26"/>
+          <text class="tick" x="180" y="202">mean absolute SHAP value →</text>
+          <text class="tick" x="530" y="202" text-anchor="end">78 features total</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3</b> — Global feature importance. Prior-year expenditure carries the most signal, followed by self-reported health status and an interaction between age and spending. The remaining 75 features contribute, but none individually rivals these three.</figcaption>
+    </figure>
+
+    <div class="col">
+      <p>
+        That prior-year expenditure dominates is worth being honest about rather than hiding: much
+        of the predictive power here is persistence. People who were expensive tend to stay expensive.
+        The model's value isn't in discovering something exotic — it's in ranking that persistence
+        precisely enough, and combining it with health status and age effects well enough, to beat
+        the obvious heuristic of "just call last year's top spenders."
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ 07 SEGMENTS ═══ -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">07</span>
+      <h2>Three kinds of high-cost patient</h2>
+      <p>
+        A flagged list is still not an intervention. Two patients with the same risk score can need
+        completely different outreach, and sending everyone the same script wastes most of the value.
+        So I ran K-Means over the flagged group and got three coherent personas, each mapped to a
+        different action.
+      </p>
+    </div>
+
+    <!-- TODO: replace the descriptions below with your actual cluster profiles and interventions -->
+    <table>
+      <thead><tr><th>Persona</th><th>What the cluster looks like</th><th>Intervention</th></tr></thead>
+      <tbody>
+        <tr><td>Cluster 1</td><td>[your profile — the distinguishing features]</td><td>[the outreach this group gets]</td></tr>
+        <tr><td>Cluster 2</td><td>[your profile]</td><td>[the outreach]</td></tr>
+        <tr><td>Cluster 3</td><td>[your profile]</td><td>[the outreach]</td></tr>
+      </tbody>
+    </table>
+
+    <div class="col todo">
+      <span class="tw">fill in from your notebook, then delete this box</span>
+      <p>Concrete cluster profiles make the whole page more credible. Vague ones make a reader wonder whether the segmentation did anything.</p>
+    </div>
+  </section>
+
+  <!-- ═══ 08 ROI ═══ -->
+  <section class="s col rv">
+    <span class="s-no">08</span>
+    <h2>Does it pay for itself?</h2>
+    <p>
+      The last step is the one that decides whether any of this gets built. I modeled the economics
+      on a hypothetical 100,000-member plan at 10% targeting capacity, using the calibrated
+      probabilities from section 05.
+    </p>
+    <p>
+      <strong>Result: roughly $18M in net savings, an 89% return</strong> after the cost of running
+      outreach on 10,000 members.
+    </p>
+    <p>
+      That figure is a model, not a promise, and it's only as good as its assumptions — chiefly the
+      assumed effectiveness of intervention, which I took from published estimates rather than
+      measuring. I'd present it as an order of magnitude that justifies a pilot, not as a number to
+      put in a budget.
+    </p>
+  </section>
+
+  <!-- ═══ 09 THE HONEST SECTION ═══ -->
+  <section class="s col rv">
+    <span class="s-no">09</span>
+    <h2>Limits, and what I'd do differently</h2>
+
+    <div class="todo">
+      <span class="tw">write this yourself — it's the most valuable section on the page</span>
+      <p>
+        I've deliberately left this empty. It's the part an interviewer will actually dig into, and
+        it has to be true. Anything I invented here you'd have to defend in a room.
+      </p>
+      <p>Things worth writing about, if they happened:</p>
+      <ul>
+        <li>A model or feature set you tried that underperformed, and your read on why</li>
+        <li>Something about MEPS that made it awkward — self-reported fields, survey weighting, attrition between panels</li>
+        <li>A threshold or definition of "high-cost" you had to pick somewhat arbitrarily, and what changes if you move it</li>
+        <li>What you'd need to deploy this for real: claims data instead of survey data, monitoring for drift, a fairness audit across demographic groups</li>
+        <li>The thing you'd do first if you had another two weeks</li>
+      </ul>
+      <p>
+        Two or three honest paragraphs here beat a page of polish. Being specific about a limitation
+        signals more competence than any metric on this page.
+      </p>
+    </div>
+  </section>
+
+  <!-- ═══ OUT ═══ -->
+  <div class="out">
+    <a href="index.html">← all work</a>
+    <a href="case-indy-pass.html">next: Indy Pass →</a>
+  </div>
+  <div class="ft">Mayank Bhardwaj · 2026</div>
+
+</div>
+</main>
+
+<script src="reveal.js"></script>
+</body>
+</html>

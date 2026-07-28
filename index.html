@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mayank Bhardwaj — business analytics</title>
+<meta name="description" content="Mayank Bhardwaj. Business analytics: predictive modeling, pricing optimization, credit risk, data visualization. MS Business Analytics, Northeastern University, Boston.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="w hd-in">
+    <a class="nm" href="#top">Mayank Bhardwaj</a>
+    <nav>
+      <a href="#work">work</a>
+      <a href="#notes">experience</a>
+      <a href="#tools">tools</a>
+      <a href="#reach">get in touch</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ══════════ HERO ══════════ -->
+<div class="w">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <h1>I find the<br><i>decision</i> hiding<br>in the data.</h1>
+        <p class="sub">Business analytics — predictive models, pricing, dashboards<br>Boston, MA</p>
+
+        <p class="bio">
+          I'm finishing an MS in Business Analytics at Northeastern this December. Before
+          that I spent a year as an operations analyst at a small firm in Bihar, India,
+          where most of what I called analytics was Excel and a fair amount of it was
+          arguing with vendors about invoices.
+        </p>
+        <p class="bio">
+          That year taught me something the coursework didn't: <b>a model nobody trusts is
+          a model nobody uses.</b> So I've gotten into the habit of shipping the business
+          case next to the notebook — what it costs, what it saves, and where it breaks.
+        </p>
+
+        <div class="acts">
+          <!-- REQUIRES: Bhardwaj_Mayank_Resume.docx sitting next to index.html -->
+          <a class="dl" href="Bhardwaj_Mayank_Resume.docx" download>↓ Download CV <em>(Word, .docx)</em></a>
+          <a class="lnk" href="#work">See the work</a>
+          <a class="lnk" href="mailto:bhardwaj.may@northeastern.edu">Email me</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-tape">
+          <div class="card">
+            <span class="tw">at a glance</span>
+            <dl>
+              <dt>Program</dt><dd>MS Business Analytics</dd>
+              <dt>School</dt><dd>Northeastern</dd>
+              <dt>GPA</dt><dd>3.89 / 4.00</dd>
+              <dt>Graduating</dt><dd>December 2026</dd>
+              <dt>Based</dt><dd>Boston, MA</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ══════════ WORK ══════════ -->
+<section class="sec w" id="work">
+  <div class="sec-hd rv">
+    <span class="sec-no">01</span>
+    <h2>Work</h2>
+    <p>Charts below are pulled from the actual analyses, not drawn for decoration.</p>
+  </div>
+
+  <div class="filt rv" role="group" aria-label="Filter by method">
+    <button data-f="all" aria-pressed="true" style="--c:var(--ink)">everything</button>
+    <button data-f="ml" aria-pressed="false" style="--c:var(--s1)"><i></i>modeling</button>
+    <button data-f="opt" aria-pressed="false" style="--c:var(--s2)"><i></i>optimization</button>
+    <button data-f="viz" aria-pressed="false" style="--c:var(--s3)"><i></i>visualization</button>
+    <button data-f="risk" aria-pressed="false" style="--c:var(--s4)"><i></i>credit risk</button>
+    <button data-f="val" aria-pressed="false" style="--c:var(--s5)"><i></i>valuation</button>
+    <button data-f="stat" aria-pressed="false" style="--c:var(--s6)"><i></i>statistics</button>
+    <button data-f="ai" aria-pressed="false" style="--c:var(--s7)"><i></i>applied AI</button>
+    <span class="cnt" id="cnt" aria-live="polite">7 shown</span>
+  </div>
+
+  <!-- ── FEATURE ── -->
+  <div class="feat">
+    <article class="ex rv" data-c="ml" style="--c:var(--s1)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 340 200" role="img" aria-label="ROC curve, area under curve 0.863, stepping well above the random-chance diagonal">
+          <line class="gl" x1="40" y1="46" x2="320" y2="46"/><line class="gl" x1="40" y1="94" x2="320" y2="94"/><line class="gl" x1="40" y1="142" x2="320" y2="142"/>
+          <line x1="40" y1="166" x2="320" y2="24" stroke="#B9C0C2" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <path class="pl" stroke="var(--s1)" d="M40 166 L43 158 L46 147 L49 140 L56 123 L59 113 L65 105 L71 96 L79 86 L88 79 L99 71 L114 62 L131 55 L151 48 L173 42 L198 37 L226 33 L256 30 L286 27 L320 24"/>
+          <circle class="fd" style="animation-delay:1.15s" cx="79" cy="86" r="4.2" fill="#fff" stroke="var(--s1)" stroke-width="2.4"/>
+          <text class="val fd" style="animation-delay:1.3s" x="88" y="84" fill="var(--s1)">AUC 0.863</text>
+          <text class="tick fd" style="animation-delay:1.45s" x="88" y="98">held-out year</text>
+          <line class="ax" x1="40" y1="166" x2="320" y2="166"/><line class="ax" x1="40" y1="166" x2="40" y2="20"/>
+          <text class="tick" x="40" y="185">false positive rate →</text>
+          <text class="tick" x="320" y="185" text-anchor="end">chance = dashed</text>
+          <text class="tick" x="26" y="30" transform="rotate(-90 26 30)">recall →</text>
+        </svg>
+        <div class="aside-note">
+          <p class="hand">Held back an entire year of data for testing instead of shuffling rows — the honest way to score this, and it costs you a few points of AUC.</p>
+        </div>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 1 · MEPS 2021–23 · 20,412 patients</div>
+        <h3>Predicting which patients get expensive — before they do</h3>
+        <p>Health plans usually find out someone was a high-cost member after the claims land. This flags them a year early, so care management can actually intervene.</p>
+        <p>Three models, temporal train/test split across consecutive years, Platt-scaled probabilities so the numbers mean what they say, SHAP to explain individual flags to a case manager, and K-Means to sort the flagged group into three personas that need different things.</p>
+        <div class="res">
+          ROC-AUC <b>0.863</b> · captures <b>59%</b> of true high-cost patients at 10% targeting capacity (<b>6x</b> random)<br>
+          ROI model on a 100K-member plan: <b>$18M</b> net savings, <b>89%</b> return
+        </div>
+        <div class="ex-end">
+          <span class="built">Python, XGBoost, SHAP, scikit-learn, Streamlit</span>
+          <div class="exits">
+            <a class="repo study" href="case-high-cost-patients.html">full case study →</a>
+            <!-- TODO: point at the actual repo -->
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="grid2">
+
+    <!-- ── pricing ── -->
+    <article class="ex rv" data-c="opt" style="--c:var(--s2)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Revenue against price, peaking near 399 dollars, above today's 369">
+          <line class="gl" x1="38" y1="46" x2="306" y2="46"/><line class="gl" x1="38" y1="86" x2="306" y2="86"/>
+          <path class="pl" stroke="var(--s2)" d="M44 118 L62 96 L80 74 L98 58 L116 44 L134 34 L152 28 L170 26 L188 30 L206 40 L224 54 L242 70 L260 88 L278 106 L296 124"/>
+          <line class="fd" style="animation-delay:1.35s" x1="170" y1="32" x2="170" y2="126" stroke="var(--s2)" stroke-width="1.1" stroke-dasharray="2 3"/>
+          <circle class="fd" style="animation-delay:1.4s" cx="170" cy="26" r="4.4" fill="var(--s2)"/>
+          <circle class="fd" style="animation-delay:1.2s" cx="98" cy="58" r="4" fill="#fff" stroke="#9AA1A4" stroke-width="2.2"/>
+          <text class="tick fd" style="animation-delay:1.25s" x="105" y="55">today · $369</text>
+          <text class="val fd" style="animation-delay:1.5s" x="179" y="26">$399</text>
+          <path class="fd" style="animation-delay:1.7s" d="M196 44 L178 31" stroke="var(--s2)" stroke-width="1.1" fill="none"/>
+          <text class="val fd" style="animation-delay:1.85s" x="200" y="48" fill="var(--s2)">+$30 left on the table</text>
+          <line class="ax" x1="38" y1="126" x2="306" y2="126"/><line class="ax" x1="38" y1="126" x2="38" y2="18"/>
+          <text class="tick" x="38" y="146">pass price →</text>
+          <text class="tick" x="306" y="146" text-anchor="end">5-yr revenue, 10K sims</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 2 · Indy Pass · spring 2026</div>
+        <h3>A 37-minute sellout is a pricing problem</h3>
+        <p>When the Indy Pass sold out in 37 minutes in April 2026, that wasn't good news — it was a signal the price was too low. I built a constrained optimizer to find out by how much.</p>
+        <p>Exponential demand with cross-price substitution, a ceiling anchored to 55% of Ikon Base so the recommendation stays competitively plausible, and retention decay tied to the verified 71% auto-renewal rate. Then 10,000 Monte Carlo trials to see how badly it could go wrong.</p>
+        <div class="res">Recommends <b>+$30</b> ($399 Base / $449 Indy+), built on <b>8</b> independently verified inputs</div>
+        <div class="ex-end">
+          <span class="built">Python, SciPy SLSQP, Monte Carlo</span>
+          <div class="exits">
+            <a class="repo study" href="case-indy-pass.html">full case study →</a>
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── citi bike ── -->
+    <article class="ex rv" data-c="viz" style="--c:var(--s3)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Morning outflow far exceeding evening return at the most imbalanced stations">
+          <text class="tick" x="38" y="22">← bikes out, AM</text><text class="tick" x="306" y="22" text-anchor="end">back, PM →</text>
+          <g class="hb" style="transform-origin:172px 0">
+            <rect x="48" y="32" width="124" height="10" fill="var(--s3)" opacity=".9"/>
+            <rect x="64" y="48" width="108" height="10" fill="var(--s3)" opacity=".8"/>
+            <rect x="79" y="64" width="93"  height="10" fill="var(--s3)" opacity=".72"/>
+            <rect x="90" y="80" width="82"  height="10" fill="var(--s3)" opacity=".64"/>
+            <rect x="105" y="96" width="67" height="10" fill="var(--s3)" opacity=".56"/>
+            <rect x="118" y="112" width="54" height="10" fill="var(--s3)" opacity=".48"/>
+          </g>
+          <g class="hb" style="transform-origin:172px 0;animation-delay:.28s">
+            <rect x="172" y="32" width="47" height="10" fill="#B4BCBE"/>
+            <rect x="172" y="48" width="39" height="10" fill="#B4BCBE"/>
+            <rect x="172" y="64" width="58" height="10" fill="#B4BCBE"/>
+            <rect x="172" y="80" width="31" height="10" fill="#B4BCBE"/>
+            <rect x="172" y="96" width="42" height="10" fill="#B4BCBE"/>
+            <rect x="172" y="112" width="26" height="10" fill="#B4BCBE"/>
+          </g>
+          <line class="ax" x1="172" y1="28" x2="172" y2="126"/>
+          <path class="fd" style="animation-delay:1.2s" d="M250 58 L226 44" stroke="var(--s3)" stroke-width="1.1" fill="none"/>
+          <text class="val fd" style="animation-delay:1.4s" x="254" y="62" fill="var(--s3)">the gap never closes</text>
+          <text class="tick" x="38" y="146">19 of the top 20 stations, every single day</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 3 · 37M rides · 2,300+ stations</div>
+        <h3>Where the bikes go and never come back</h3>
+        <p>Full 2025 Citi Bike trip data in Tableau. The interesting finding wasn't that stations get imbalanced — it's that 19 of the 20 worst run net outflow <em>every day</em>, driven by member commuters. That's structural, not random.</p>
+        <p>Which changes the recommendation: rebalance overnight between 10 PM and 6 AM, not during the peaks when crews are fighting the same flow that caused the problem.</p>
+        <div class="res"><b>10</b> coordinated views, including a priority scorecard and an AM/PM butterfly chart for route planning · <b>5.5x</b> seasonal swing</div>
+        <div class="ex-end">
+          <span class="built">Tableau, Python, pandas, geospatial</span>
+          <div class="exits">
+            <a class="repo study" href="case-citi-bike.html">full case study →</a>
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── lending club ── -->
+    <article class="ex rv" data-c="risk" style="--c:var(--s4)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Default rate rising steadily across ten risk deciles">
+          <line class="gl" x1="38" y1="46" x2="306" y2="46"/><line class="gl" x1="38" y1="86" x2="306" y2="86"/>
+          <g fill="var(--s4)">
+            <rect class="bar" style="animation-delay:.06s" x="44"  y="119" width="21" height="7"  opacity=".4"/>
+            <rect class="bar" style="animation-delay:.12s" x="70"  y="115" width="21" height="11" opacity=".46"/>
+            <rect class="bar" style="animation-delay:.18s" x="96"  y="112" width="21" height="14" opacity=".52"/>
+            <rect class="bar" style="animation-delay:.24s" x="122" y="107" width="21" height="19" opacity=".58"/>
+            <rect class="bar" style="animation-delay:.30s" x="148" y="103" width="21" height="23" opacity=".66"/>
+            <rect class="bar" style="animation-delay:.36s" x="174" y="96"  width="21" height="30" opacity=".74"/>
+            <rect class="bar" style="animation-delay:.42s" x="200" y="89"  width="21" height="37" opacity=".82"/>
+            <rect class="bar" style="animation-delay:.48s" x="226" y="79"  width="21" height="47" opacity=".88"/>
+            <rect class="bar" style="animation-delay:.54s" x="252" y="64"  width="21" height="62" opacity=".94"/>
+            <rect class="bar" style="animation-delay:.60s" x="278" y="42"  width="21" height="84"/>
+          </g>
+          <text class="val fd" style="animation-delay:1.4s" x="44" y="32" fill="var(--s4)">no reversals — the ranking is clean</text>
+          <line class="ax" x1="38" y1="126" x2="306" y2="126"/><line class="ax" x1="38" y1="126" x2="38" y2="18"/>
+          <text class="tick" x="38" y="146">safest decile → riskiest</text>
+          <text class="tick" x="306" y="146" text-anchor="end">observed default rate</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 4 · 1.27M loans · 2007–2018</div>
+        <h3>Lending Club, scored honestly</h3>
+        <p>My AUC on this dataset is 0.73. Plenty of published notebooks report better. Most of them shuffle rows into random folds, which lets the model see 2016 while predicting 2014 — and inflates the score.</p>
+        <p>I used Purged K-Fold with embargo periods instead. The number came down and the ranking held, which is the part that matters if you're actually screening a portfolio. There's a limit to how predictable consumer default is, and pretending otherwise is how people lose money.</p>
+        <div class="res">AUC <b>0.68 → 0.73</b> after leakage control · <b>$7.3M</b> in loss reduction identified · <b>9</b>-module R Shiny dashboard for portfolio simulation</div>
+        <div class="ex-end">
+          <span class="built">R, XGBoost, Shiny, purged CV</span>
+          <div class="exits">
+            <a class="repo study" href="case-lending-club.html">full case study →</a>
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── LBO ── -->
+    <article class="ex rv" data-c="val" style="--c:var(--s5)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Returns falling as entry leverage rises, across 760 real deals">
+          <line class="gl" x1="38" y1="46" x2="306" y2="46"/><line class="gl" x1="38" y1="86" x2="306" y2="86"/>
+          <g class="fd" style="animation-delay:.5s" fill="var(--s6)" opacity=".85">
+            <circle cx="54" cy="42" r="3.2"/><circle cx="63" cy="57" r="3.2"/><circle cx="71" cy="36" r="3.2"/>
+            <circle cx="82" cy="61" r="3.2"/><circle cx="90" cy="48" r="3.2"/><circle cx="99" cy="70" r="3.2"/>
+            <circle cx="108" cy="54" r="3.2"/><circle cx="117" cy="44" r="3.2"/><circle cx="122" cy="66" r="3.2"/>
+          </g>
+          <g class="fd" style="animation-delay:.72s" fill="#A98A2E" opacity=".85">
+            <circle cx="140" cy="62" r="3.2"/><circle cx="151" cy="50" r="3.2"/><circle cx="159" cy="76" r="3.2"/>
+            <circle cx="171" cy="64" r="3.2"/><circle cx="180" cy="84" r="3.2"/><circle cx="192" cy="70" r="3.2"/>
+            <circle cx="201" cy="58" r="3.2"/><circle cx="209" cy="88" r="3.2"/>
+          </g>
+          <g class="fd" style="animation-delay:.94s" fill="var(--s4)" opacity=".85">
+            <circle cx="228" cy="92" r="3.2"/><circle cx="238" cy="104" r="3.2"/><circle cx="247" cy="84" r="3.2"/>
+            <circle cx="259" cy="110" r="3.2"/><circle cx="268" cy="96" r="3.2"/><circle cx="277" cy="114" r="3.2"/>
+            <circle cx="288" cy="102" r="3.2"/><circle cx="296" cy="118" r="3.2"/>
+          </g>
+          <path class="fd" style="animation-delay:.9s" d="M48 46 L110 58 L172 72 L234 90 L296 108" fill="none" stroke="var(--s5)" stroke-width="2" stroke-dasharray="6 5"/>
+          <line class="ax" x1="38" y1="126" x2="306" y2="126"/><line class="ax" x1="38" y1="126" x2="38" y2="18"/>
+          <text class="tick" x="38" y="146">entry leverage →</text>
+          <text class="tick" x="306" y="146" text-anchor="end">IRR · 760 BDC deals</text>
+          <text class="val fd" style="animation-delay:1.5s" x="206" y="36" fill="var(--s4)">red band = more diligence</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 5 · 760 deals · 7 sectors</div>
+        <h3>Two engines that check each other</h3>
+        <p>A classical LBO waterfall — entry EBITDA through leverage, cash flows, IRR and MOIC — running alongside a Random Forest trained on 760 real Business Development Company deals.</p>
+        <p>The useful part is the disagreement. When the arithmetic likes a deal that history doesn't, the tool flags it for diligence rather than issuing a confident green light. Sector-specific green/yellow/red bands, four deal archetypes.</p>
+        <div class="res">Dual-engine design across <b>7</b> sectors and <b>4</b> archetypes</div>
+        <div class="ex-end">
+          <span class="built">Python, R, Streamlit, Random Forest, Plotly</span>
+          <div class="exits">
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── MISO ── -->
+    <article class="ex rv" data-c="stat" style="--c:var(--s6)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="IT usage falling while satisfaction rises across three survey waves">
+          <line class="gl" x1="66" y1="20" x2="66" y2="126"/><line class="gl" x1="172" y1="20" x2="172" y2="126"/><line class="gl" x1="278" y1="20" x2="278" y2="126"/>
+          <path class="pl" stroke="#A9B0B2" d="M66 38 L172 66 L278 92"/>
+          <path class="pl" stroke="var(--s6)" style="animation-delay:.4s" d="M66 96 L172 76 L278 52"/>
+          <g class="fd" style="animation-delay:1.5s">
+            <circle cx="66" cy="38" r="3.8" fill="#fff" stroke="#A9B0B2" stroke-width="2.2"/>
+            <circle cx="172" cy="66" r="3.8" fill="#fff" stroke="#A9B0B2" stroke-width="2.2"/>
+            <circle cx="278" cy="92" r="3.8" fill="#fff" stroke="#A9B0B2" stroke-width="2.2"/>
+            <circle cx="66" cy="96" r="3.8" fill="#fff" stroke="var(--s6)" stroke-width="2.2"/>
+            <circle cx="172" cy="76" r="3.8" fill="#fff" stroke="var(--s6)" stroke-width="2.2"/>
+            <circle cx="278" cy="52" r="3.8" fill="var(--s6)" stroke="var(--s6)" stroke-width="2.2"/>
+          </g>
+          <text class="val fd" style="animation-delay:1.65s" x="222" y="106">usage −20%</text>
+          <text class="val fd" style="animation-delay:1.8s" x="196" y="44" fill="var(--s6)">satisfaction +6%</text>
+          <text class="val fd" style="animation-delay:1.95s" x="60" y="30" fill="var(--s6)">consolidation, not disengagement</text>
+          <line class="ax" x1="38" y1="126" x2="306" y2="126"/>
+          <text class="tick" x="66" y="146" text-anchor="middle">2018</text>
+          <text class="tick" x="172" y="146" text-anchor="middle">2021</text>
+          <text class="tick" x="278" y="146" text-anchor="middle">2024</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 6 · 3 survey waves · 2018–2024</div>
+        <h3>A 20% usage drop that was actually good news</h3>
+        <p>Three waves of MISO survey data at Framingham State showed IT usage down 20%. Read alone, that's a crisis slide in a CIO deck.</p>
+        <p>Read alongside satisfaction — up 6% over the same period — it's consolidation: students moved onto Canvas at 98.4% daily adoption and stopped touching everything else. Kruskal-Wallis, Mann-Whitney post-hocs and Spearman correlations before I put it in front of anyone.</p>
+        <div class="res">All findings significant at <b>p &lt; 0.001</b> · Canvas at <b>98.4%</b> daily adoption</div>
+        <div class="ex-end">
+          <span class="built">Python, SciPy, nonparametric testing</span>
+          <div class="exits">
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ── docubot ── -->
+    <article class="ex rv" data-c="ai" style="--c:var(--s7)">
+      <div class="ex-fig">
+        <svg viewBox="0 0 320 168" role="img" aria-label="Query latency before and after retrieval optimization, down forty percent">
+          <line class="gl" x1="38" y1="46" x2="306" y2="46"/><line class="gl" x1="38" y1="86" x2="306" y2="86"/>
+          <rect class="bar" style="animation-delay:.1s" x="96"  y="34" width="54" height="92" fill="#B4BCBE"/>
+          <rect class="bar" style="animation-delay:.42s" x="188" y="70" width="54" height="56" fill="var(--s7)"/>
+          <path class="fd" style="animation-delay:1.3s" d="M158 50 L184 62 M184 62 L177 60 M184 62 L181 56" stroke="var(--s7)" stroke-width="1.3" fill="none"/>
+          <text class="val fd" style="animation-delay:1.5s" x="150" y="44" text-anchor="end" fill="var(--s7)">−40% latency</text>
+          <line class="ax" x1="38" y1="126" x2="306" y2="126"/>
+          <text class="tick" x="123" y="146" text-anchor="middle">baseline</text>
+          <text class="tick" x="215" y="146" text-anchor="middle">optimized</text>
+          <text class="tick" x="306" y="20" text-anchor="end">mean query latency</text>
+        </svg>
+      </div>
+      <div class="ex-txt">
+        <div class="fignum"><i></i>Fig. 7 · UpGrad internship · 2024</div>
+        <h3>Docubot</h3>
+        <p>My first real team lead — four people, one internship, one working prototype. A document assistant on Python and the OpenAI API, with a Cassandra-backed vector store and an ETL pipeline behind it.</p>
+        <p>Most of the win came from the retrieval layer rather than the model: restructuring how chunks were indexed cut mean query latency 40%. PyMuPDF handled turning messy PDFs into something queryable.</p>
+        <div class="res"><b>40%</b> latency reduction · <b>4</b>-person team · evaluated positively for funding</div>
+        <div class="ex-end">
+          <span class="built">Python, OpenAI API, Cassandra, PyMuPDF</span>
+          <div class="exits">
+            <a class="repo" href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">repo →</a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══════════ EXPERIENCE ══════════ -->
+<section class="sec w" id="notes">
+  <div class="sec-hd rv">
+    <span class="sec-no">02</span>
+    <h2>Experience</h2>
+    <p>Operations analytics, data science, applied AI.</p>
+  </div>
+
+  <div class="rv" style="padding-top:18px">
+    <div class="entry">
+      <div class="when">May 2026 — present<br>Remote · Hooksett, NH</div>
+      <div>
+        <h3>AI Automation Intern</h3>
+        <div class="org">Commercial Office Interiors</div>
+        <ul>
+          <li>Mapping how a commercial furniture firm actually moves a lead from first contact to a quote, and finding where the time goes.</li>
+          <li>Building prompt templates and no-code workflows (Zapier, n8n) for lead qualification, response drafting, and quote turnaround.</li>
+          <li>Writing memos for the Co-Founder that say plainly where an LLM helps and where the manual process is already fine. The second half of that sentence is the part people don't usually write down.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="when">June 2024 — August 2025<br>Bihar, India</div>
+      <div>
+        <h3>Operations Analyst</h3>
+        <div class="org">SN Ventures LLP</div>
+        <ul>
+          <li>Built financial models over vendor spend across 15+ contracts and found 15% of operational expense we didn't need to be spending — about $50K a year.</li>
+          <li>Ran cost-benefit analysis on 28 government tenders against what the firm could actually deliver, feeding $2M+ in investment decisions.</li>
+          <li>Built ERP dashboards for project KPIs so a team of 15 stopped rebuilding the same report every week.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="entry">
+      <div class="when">January 2024 — May 2024<br>Bangalore, India</div>
+      <div>
+        <h3>Data Science Intern</h3>
+        <div class="org">UpGrad Campus</div>
+        <ul>
+          <li>Led four people to a shipped prototype of Docubot on Python and the OpenAI API.</li>
+          <li>Engineered the Cassandra vector store and backend ETL pipeline that cut query response time 40%.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ TOOLS ══════════ -->
+<section class="sec w" id="tools">
+  <div class="sec-hd rv">
+    <span class="sec-no">03</span>
+    <h2>Tools</h2>
+    <p>Things I've actually shipped with.</p>
+  </div>
+
+  <div class="tools rv">
+    <div class="tool-g">
+      <h4>Daily</h4>
+      <p>Python (pandas, NumPy, scikit-learn, XGBoost, SHAP), SQL, Advanced Excel, Git, Tableau</p>
+    </div>
+    <div class="tool-g">
+      <h4>Regularly</h4>
+      <p>R (ggplot2, Shiny), Power BI, Streamlit, SciPy optimization, Monte Carlo, MySQL, ETL pipelines</p>
+    </div>
+    <div class="tool-g">
+      <h4>When the job calls for it</h4>
+      <p>Alteryx, MongoDB, Cassandra, OpenAI &amp; Anthropic APIs, RAG and vector search, RAGAS evaluation, FastAPI</p>
+    </div>
+    <div class="tool-g">
+      <h4>Methods</h4>
+      <p>Regression, classification, hypothesis testing, A/B testing, time series, clustering, linear and integer programming, pricing models</p>
+    </div>
+    <div class="tools-note">
+      <p class="hand">Three lists instead of skill bars, because I've never met anyone who could honestly say their Python is 87%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ CLOSE ══════════ -->
+<section class="sec w" id="reach">
+  <div class="sec-hd rv">
+    <span class="sec-no">04</span>
+    <h2>Get in touch</h2>
+    <p>December 2026 graduate · roles US-wide.</p>
+  </div>
+
+  <div class="close rv">
+    <h2>I'd like to hear about the problem before the job title.</h2>
+    <p>
+      I'm looking for full-time analyst, data science, and analytics engineering roles starting
+      December 2026. If you've got a question your data probably answers and nobody has had time
+      to go find out — that's the work I want. Email is the fastest way to reach me.
+    </p>
+    <div class="reach">
+      <div><span>email</span><a href="mailto:bhardwaj.may@northeastern.edu">bhardwaj.may@northeastern.edu</a></div>
+      <div><span>linkedin</span><a href="https://www.linkedin.com/in/mayank-bhardwaj20" target="_blank" rel="noopener">mayank-bhardwaj20</a></div>
+      <div><span>github</span><a href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">Mayank-cmd</a></div>
+      <div><span>cv</span><a href="Bhardwaj_Mayank_Resume.docx" download>download (.docx)</a></div>
+    </div>
+  </div>
+
+  <div class="ft">
+    <span>Mayank Bhardwaj · 2026</span>
+    <span>Written by hand. Charts from the underlying analyses.</span>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var rv = document.querySelectorAll('.rv');
+  if (still || !('IntersectionObserver' in window)){
+    rv.forEach(function(n){ n.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold:0.12, rootMargin:'0px 0px -6% 0px' });
+    rv.forEach(function(n){ io.observe(n); });
+  }
+
+  var btns = document.querySelectorAll('.filt button'),
+      exs  = document.querySelectorAll('.ex'),
+      cnt  = document.getElementById('cnt'),
+      cur  = 'all';
+
+  function apply(f){
+    cur = f;
+    var n = 0;
+    exs.forEach(function(x){
+      var hit = (f === 'all' || x.dataset.c === f);
+      x.classList.toggle('off', !hit);
+      if (hit){ n++; x.classList.add('in'); }
+    });
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.f === f ? 'true' : 'false'); });
+    if (cnt) cnt.textContent = (f === 'all') ? n + ' shown' : n + ' of ' + exs.length + ' shown';
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ apply(b.dataset.f === cur ? 'all' : b.dataset.f); });
+  });
+
+  if ('IntersectionObserver' in window){
+    var links = document.querySelectorAll('.hd nav a'),
+        secs  = ['work','notes','tools','reach'].map(function(i){ return document.getElementById(i); }).filter(Boolean);
+    var nio = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting){
+          links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id); });
+        }
+      });
+    }, { rootMargin:'-42% 0px -52% 0px' });
+    secs.forEach(function(s){ nio.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

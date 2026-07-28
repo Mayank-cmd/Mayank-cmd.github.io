@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lending Club default prediction — case study · Mayank Bhardwaj</title>
+<meta name="description" content="Case study: default prediction on 1.27M Lending Club loans, with Purged K-Fold cross-validation and embargo periods to remove temporal leakage, and a screening policy worth $7.3M in loss reduction.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="w hd-in">
+    <a class="nm" href="index.html">Mayank Bhardwaj</a>
+    <a class="back" href="index.html">← back to work</a>
+  </div>
+</header>
+
+<main>
+<div class="w">
+
+  <section class="title">
+    <div class="kick">Case study · 03</div>
+    <h1>Lending Club, scored honestly</h1>
+    <p class="deck">
+      My AUC on this dataset is 0.73. Plenty of published notebooks report better. This is a case
+      study about why theirs are wrong, why a lower number is the more useful one, and what you can
+      still do with it.
+    </p>
+
+    <div class="sheet">
+      <dl>
+        <div><dt>Data</dt><dd>Lending Club, 2007–2018</dd></div>
+        <div><dt>Loans</dt><dd>1.27M consumer loans</dd></div>
+        <div><dt>Models</dt><dd>Logistic regression, XGBoost</dd></div>
+        <div><dt>Validation</dt><dd>Purged K-Fold with embargo periods</dd></div>
+        <div><dt>Deliverable</dt><dd>9-module R Shiny dashboard</dd></div>
+        <div><dt>Built with</dt><dd>R, XGBoost, Shiny, ggplot2</dd></div>
+        <!-- TODO: your portfolio lists "78% improvement" — improvement in what?
+             Loss reduction vs a no-screening baseline? Fill in or drop it. -->
+        <div><dt>Role</dt><dd>[solo / team of N — your call]</dd></div>
+        <div><dt>Code</dt><dd><a href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">github repo →</a></dd></div>
+      </dl>
+    </div>
+
+    <div class="tops rv" style="--c:var(--s4)">
+      <div class="top"><b>1.27M</b><span>loans, eleven years</span></div>
+      <div class="top"><b>0.73</b><span>AUC, leakage controlled</span></div>
+      <div class="top"><b>$7.3M</b><span>loss reduction identified</span></div>
+      <div class="top"><b>9</b><span>dashboard modules shipped</span></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="s col rv">
+    <span class="s-no">01</span>
+    <h2>The question nobody asks first</h2>
+    <p>
+      The Lending Club dataset is one of the most modelled public datasets in credit risk. Search it
+      and you'll find AUCs of 0.85, 0.90, occasionally higher, presented as straightforward wins.
+    </p>
+    <p>
+      Those numbers should make you suspicious rather than impressed. Consumer default is driven
+      substantially by things absent from any loan application — a job loss, a medical bill, a
+      divorce, a recession that hasn't happened yet. There is a ceiling on how predictable it is,
+      and it is not 0.90.
+    </p>
+    <p>
+      So I started somewhere else: <strong>how much of the reported performance on this dataset is
+      real, and how much is an artifact of how people validate?</strong>
+    </p>
+  </section>
+
+  <!-- 02 leakage + diagram -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">02</span>
+      <h2>How the leakage happens</h2>
+      <p>
+        Standard K-Fold cross-validation shuffles rows at random and splits them into folds. On
+        most datasets that's correct. On a time-ordered financial dataset it quietly breaks the
+        thing you're trying to measure.
+      </p>
+      <p>
+        Shuffle eleven years of loans together and your training set contains 2017 loans while your
+        test set contains 2013 ones. The model learns from the future to predict the past. It also
+        learns macroeconomic conditions — the post-2008 recovery, the credit environment of a
+        specific year — that a real deployed model would have no way of knowing.
+      </p>
+      <p>
+        The resulting score is genuinely high and completely undeployable, because in production you
+        only ever predict forward.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 290" role="img" aria-label="Diagram comparing random K-Fold, where test data is interleaved with training data, against purged K-Fold with a purge and embargo gap before a contiguous test block">
+          <text class="val" x="60" y="34">random K-Fold — test rows scattered through the training period</text>
+          <g class="hbl" style="transform-origin:60px 0">
+            <rect x="60" y="46" width="58" height="30" fill="#B4BCBE"/>
+            <rect x="118" y="46" width="58" height="30" fill="var(--s4)" opacity=".85"/>
+            <rect x="176" y="46" width="59" height="30" fill="#B4BCBE"/>
+            <rect x="235" y="46" width="58" height="30" fill="var(--s4)" opacity=".85"/>
+            <rect x="293" y="46" width="59" height="30" fill="#B4BCBE"/>
+            <rect x="352" y="46" width="59" height="30" fill="var(--s4)" opacity=".85"/>
+            <rect x="411" y="46" width="60" height="30" fill="#B4BCBE"/>
+            <rect x="471" y="46" width="59" height="30" fill="var(--s4)" opacity=".85"/>
+          </g>
+          <text class="tick fd" style="animation-delay:1s" x="60" y="94">the model sees 2017 while predicting 2013 → inflated score</text>
+
+          <text class="val" x="60" y="150">purged K-Fold with embargo — one contiguous forward test</text>
+          <g class="hbl" style="transform-origin:60px 0;animation-delay:.3s">
+            <rect x="60" y="162" width="270" height="30" fill="#B4BCBE"/>
+            <rect x="330" y="162" width="32" height="30" fill="rgba(176,57,42,.5)"/>
+            <rect x="362" y="162" width="38" height="30" fill="rgba(176,57,42,.22)"/>
+            <rect x="400" y="162" width="130" height="30" fill="var(--s4)"/>
+          </g>
+          <g class="fd" style="animation-delay:1.3s">
+            <text class="tick" x="195" y="210" text-anchor="middle">train</text>
+            <text class="tick" x="346" y="210" text-anchor="middle">purge</text>
+            <text class="tick" x="381" y="222" text-anchor="middle">embargo</text>
+            <text class="tick" x="465" y="210" text-anchor="middle">test</text>
+          </g>
+          <text class="scrawl" x="60" y="256">the gap is the whole trick — no label bleeds across it</text>
+          <line class="ax" x1="60" y1="270" x2="530" y2="270"/>
+          <text class="tick" x="60" y="286">2007</text>
+          <text class="tick" x="530" y="286" text-anchor="end">2018</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1</b> — Top: random K-Fold interleaves test data through the training period. Bottom: purged K-Fold trains only on the past, then discards a <b>purge</b> window where label outcomes overlap the boundary and an <b>embargo</b> window after it, before testing on a contiguous forward block.</figcaption>
+    </figure>
+
+    <div class="col">
+      <p>
+        The purge removes training rows whose outcomes are still resolving at the split boundary —
+        a loan originated just before the cut doesn't know whether it defaults until well after it.
+        The embargo adds a further buffer so no residual correlation survives the gap.
+      </p>
+    </div>
+  </section>
+
+  <!-- 03 models -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">03</span>
+      <h2>What honest validation gives you</h2>
+      <p>
+        Under this scheme, logistic regression reaches an AUC of 0.68 and XGBoost 0.73. Lower than
+        the published figures, and the number I'd actually stand behind.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 250" role="img" aria-label="AUC comparison: logistic regression 0.68, XGBoost 0.73, against a chance baseline of 0.50">
+          <line class="gl" x1="150" y1="60" x2="530" y2="60"/>
+          <line class="gl" x1="150" y1="120" x2="530" y2="120"/>
+          <g class="hbl" style="transform-origin:150px 0">
+            <rect x="150" y="46" width="228" height="34" fill="var(--s4)" opacity=".6"/>
+            <rect x="150" y="106" width="304" height="34" fill="var(--s4)"/>
+          </g>
+          <text class="val" x="140" y="68" text-anchor="end">logistic reg.</text>
+          <text class="val" x="140" y="128" text-anchor="end">XGBoost</text>
+          <text class="val fd" style="animation-delay:1.1s" x="388" y="68" fill="var(--s4)">0.68</text>
+          <text class="val fd" style="animation-delay:1.25s" x="464" y="128" fill="var(--s4)">0.73</text>
+          <line x1="150" y1="36" x2="150" y2="176" stroke="var(--ink)" stroke-width="1.4"/>
+          <text class="tick" x="150" y="196" text-anchor="middle">0.50 = coin flip</text>
+          <text class="tick fd" style="animation-delay:1.5s" x="530" y="196" text-anchor="end">0.80</text>
+          <text class="tick fd" style="animation-delay:1.6s" x="150" y="222">the interesting question isn't why this is low — it's why other people's are high</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2</b> — AUC under purged validation, plotted from 0.50 so the honest scale is visible. Gradient boosting beats the linear baseline by a real but unglamorous margin.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 deciles -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">04</span>
+      <h2>Discrimination is weak. Ranking is fine.</h2>
+      <p>
+        This distinction is the reason the project is useful rather than a dead end. A 0.73 AUC
+        means the model can't reliably tell you whether <em>this</em> borrower defaults. It can still
+        sort a portfolio into groups whose default rates differ enormously — and portfolio screening
+        is a sorting problem, not an individual-prediction problem.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 270" role="img" aria-label="Observed default rate rising monotonically across ten model-ranked deciles">
+          <line class="gl" x1="60" y1="70" x2="536" y2="70"/>
+          <line class="gl" x1="60" y1="120" x2="536" y2="120"/>
+          <line class="gl" x1="60" y1="170" x2="536" y2="170"/>
+          <g fill="var(--s4)">
+            <rect class="bar" style="animation-delay:.05s" x="66"  y="206" width="36" height="14" opacity=".4"/>
+            <rect class="bar" style="animation-delay:.11s" x="113" y="198" width="36" height="22" opacity=".46"/>
+            <rect class="bar" style="animation-delay:.17s" x="160" y="190" width="36" height="30" opacity=".52"/>
+            <rect class="bar" style="animation-delay:.23s" x="207" y="180" width="36" height="40" opacity=".58"/>
+            <rect class="bar" style="animation-delay:.29s" x="254" y="168" width="36" height="52" opacity=".66"/>
+            <rect class="bar" style="animation-delay:.35s" x="301" y="154" width="36" height="66" opacity=".74"/>
+            <rect class="bar" style="animation-delay:.41s" x="348" y="136" width="36" height="84" opacity=".82"/>
+            <rect class="bar" style="animation-delay:.47s" x="395" y="114" width="36" height="106" opacity=".88"/>
+            <rect class="bar" style="animation-delay:.53s" x="442" y="84"  width="36" height="136" opacity=".94"/>
+            <rect class="bar" style="animation-delay:.59s" x="489" y="48"  width="36" height="172"/>
+          </g>
+          <text class="val fd" style="animation-delay:1.3s" x="66" y="40" fill="var(--s4)">no reversals across any decile</text>
+          <line class="ax" x1="60" y1="220" x2="536" y2="220"/>
+          <line class="ax" x1="60" y1="220" x2="60" y2="36"/>
+          <text class="tick" x="84" y="242">D1</text>
+          <text class="tick" x="507" y="242" text-anchor="middle">D10</text>
+          <text class="tick" x="298" y="242" text-anchor="middle">model-ranked deciles, safest → riskiest</text>
+          <text class="tick" x="42" y="128" transform="rotate(-90 42 128)" text-anchor="middle">observed default rate</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3</b> — Observed default rate by model-assigned decile on the forward test block. Monotonic with no reversals, which is what a screening policy actually needs. <b>Replace these bar heights with your real decile rates before publishing.</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 -->
+  <section class="s col rv">
+    <span class="s-no">05</span>
+    <h2>From a score to a policy worth $7.3M</h2>
+    <p>
+      A ranking becomes money only when you attach a decision to it. Declining the riskiest slice of
+      the book costs you the interest income from loans in that slice that would have performed —
+      so the cutoff is a trade, not a free win.
+    </p>
+    <p>
+      Working that trade across cutoffs identifies <strong>$7.3M in loss reduction</strong> from risk
+      screening on this portfolio. That figure is the point of the whole exercise: it's stated in the
+      units the person approving the model thinks in.
+    </p>
+    <p>
+      The 9-module R Shiny dashboard exists so that person can move the cutoff themselves and watch
+      the loss and return figures move, rather than taking my chosen threshold on faith.
+    </p>
+  </section>
+
+  <!-- 06 -->
+  <section class="s col rv">
+    <span class="s-no">06</span>
+    <h2>Limits, and what I'd do differently</h2>
+    <div class="todo">
+      <span class="tw">write this yourself — it's the section interviewers dig into</span>
+      <p>
+        Left empty on purpose. This project's whole argument is about intellectual honesty, so a
+        fabricated limitations section would undercut it more than on any other page here.
+      </p>
+      <p>Worth writing about, if it happened:</p>
+      <ul>
+        <li>Survivorship in the dataset — Lending Club's published loan book isn't every application, and what that does to your estimates</li>
+        <li>The class imbalance, and how you handled it</li>
+        <li>Whether 2007–2018 generalises at all to a different credit environment</li>
+        <li>Fairness: which features are proxies for protected characteristics, and whether a lender could legally deploy this as-is</li>
+        <li>The purge and embargo window lengths — how you picked them, and how much the AUC moves if you widen them</li>
+        <li>What you'd try next with another two weeks</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="out">
+    <a href="index.html">← all work</a>
+    <a href="case-citi-bike.html">next: Citi Bike →</a>
+  </div>
+  <div class="ft-thin">Mayank Bhardwaj · 2026</div>
+
+</div>
+</main>
+
+<script src="reveal.js"></script>
+</body>
+</html>

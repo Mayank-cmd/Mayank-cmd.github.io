@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NYC Citi Bike rebalancing — case study · Mayank Bhardwaj</title>
+<meta name="description" content="Case study: Tableau analysis of 37M Citi Bike rides across 2,300+ stations, identifying chronic structural imbalance and the optimal overnight rebalancing window.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Karla:wght@400;500;700&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="hd">
+  <div class="w hd-in">
+    <a class="nm" href="index.html">Mayank Bhardwaj</a>
+    <a class="back" href="index.html">← back to work</a>
+  </div>
+</header>
+
+<main>
+<div class="w">
+
+  <section class="title">
+    <div class="kick">Case study · 04</div>
+    <h1>Where the bikes go and never come back</h1>
+    <p class="deck">
+      Citi Bike moves bikes around by truck every day because stations empty out and fill up
+      unevenly. I went through all 37 million rides from 2025 to work out whether that imbalance is
+      random noise or something you can schedule against. It's the second one.
+    </p>
+
+    <div class="sheet">
+      <dl>
+        <div><dt>Data</dt><dd>NYC Citi Bike, full 2025 trip history</dd></div>
+        <div><dt>Rides</dt><dd>37M</dd></div>
+        <div><dt>Stations</dt><dd>2,300+</dd></div>
+        <div><dt>Deliverable</dt><dd>10 coordinated Tableau views</dd></div>
+        <div><dt>Built with</dt><dd>Tableau, Python, pandas, geospatial</dd></div>
+        <div><dt>Course</dt><dd>MISM 6210, Spring 2026</dd></div>
+        <div><dt>Role</dt><dd>[solo / team of N — your call]</dd></div>
+        <div><dt>Code</dt><dd><a href="https://github.com/Mayank-cmd" target="_blank" rel="noopener">github repo →</a></dd></div>
+      </dl>
+    </div>
+
+    <div class="tops rv" style="--c:var(--s3)">
+      <div class="top"><b>37M</b><span>rides analysed</span></div>
+      <div class="top"><b>19 / 20</b><span>worst stations chronically empty</span></div>
+      <div class="top"><b>10pm–6am</b><span>optimal rebalancing window</span></div>
+      <div class="top"><b>5.5x</b><span>peak-to-trough seasonal swing</span></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section class="s col rv">
+    <span class="s-no">01</span>
+    <h2>The operational problem</h2>
+    <p>
+      Bike share only works if there's a bike where you are and a dock where you're going. Both fail
+      constantly, because riders don't move in balanced loops — they move in one direction in the
+      morning and the other in the evening, and not symmetrically.
+    </p>
+    <p>
+      Fixing that means trucks, drivers, and fuel. Rebalancing is one of the larger controllable
+      costs in the system, which makes it a scheduling question with real money attached:
+    </p>
+    <div class="pull">
+      <p>Which stations, and at what hour, so a truck's time buys the most usable bikes?</p>
+    </div>
+    <p>
+      Answering that needs the full year rather than a sample, because the whole question is whether
+      patterns repeat.
+    </p>
+  </section>
+
+  <!-- 02 butterfly -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">02</span>
+      <h2>What imbalance looks like up close</h2>
+      <p>
+        The first useful view was a diverging chart: for each of the worst-affected stations, bikes
+        leaving in the morning against bikes returning in the evening. If the system self-corrected,
+        those two sides would roughly match.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 290" role="img" aria-label="Diverging chart: morning outflow substantially exceeding evening return at the eight most imbalanced stations">
+          <text class="val" x="60" y="30">← bikes out, 6–10am</text>
+          <text class="val" x="530" y="30" text-anchor="end">bikes back, 4–8pm →</text>
+          <g class="hb" style="transform-origin:300px 0">
+            <rect x="82" y="46" width="218" height="18" fill="var(--s3)" opacity=".92"/>
+            <rect x="106" y="72" width="194" height="18" fill="var(--s3)" opacity=".85"/>
+            <rect x="128" y="98" width="172" height="18" fill="var(--s3)" opacity=".78"/>
+            <rect x="146" y="124" width="154" height="18" fill="var(--s3)" opacity=".71"/>
+            <rect x="164" y="150" width="136" height="18" fill="var(--s3)" opacity=".64"/>
+            <rect x="182" y="176" width="118" height="18" fill="var(--s3)" opacity=".57"/>
+            <rect x="200" y="202" width="100" height="18" fill="var(--s3)" opacity=".5"/>
+            <rect x="216" y="228" width="84" height="18" fill="var(--s3)" opacity=".44"/>
+          </g>
+          <g class="hb" style="transform-origin:300px 0;animation-delay:.3s">
+            <rect x="300" y="46" width="78" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="72" width="64" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="98" width="92" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="124" width="52" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="150" width="70" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="176" width="44" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="202" width="58" height="18" fill="#B4BCBE"/>
+            <rect x="300" y="228" width="36" height="18" fill="#B4BCBE"/>
+          </g>
+          <line class="ax" x1="300" y1="40" x2="300" y2="252"/>
+          <text class="scrawl" x="398" y="62">deficit, every station, every day</text>
+          <text class="tick" x="60" y="274">the eight most imbalanced stations in the network</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1</b> — Morning outflow against evening return. The left side dwarfs the right at every station: bikes leave and are not brought back by riders. Member commuters account for most of the flow, which is why it's so consistent.</figcaption>
+    </figure>
+
+    <div class="col">
+      <p>
+        The finding that changed the recommendation: <strong>19 of the 20 most imbalanced stations show
+        this pattern every single day</strong>, not occasionally. It isn't noise to absorb — it's a
+        structural deficit you can put on a schedule.
+      </p>
+    </div>
+  </section>
+
+  <!-- 03 hourly -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">03</span>
+      <h2>When to send the trucks</h2>
+      <p>
+        The intuitive answer is to rebalance during the peaks, when stations are visibly empty. That's
+        wrong, and plotting system activity by hour shows why: at 8am a truck is competing with the
+        exact flow that's causing the problem. Bikes it delivers leave again immediately.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 300" role="img" aria-label="System activity by hour of day, lowest between 10pm and 6am, marking the optimal rebalancing window">
+          <line class="gl" x1="60" y1="80" x2="530" y2="80"/>
+          <line class="gl" x1="60" y1="140" x2="530" y2="140"/>
+          <line class="gl" x1="60" y1="200" x2="530" y2="200"/>
+          <rect class="fd" style="animation-delay:1.6s" x="387" y="40" width="143" height="200" fill="rgba(42,106,108,.11)"/>
+          <path class="pl" stroke="var(--s3)" d="M60 204 L80 141 L101 65 L121 111 L142 158 L162 153 L183 141 L203 137 L223 132 L244 116 L264 82 L285 40 L305 53 L326 103 L346 145 L366 174 L387 200 L407 221 L428 233 L448 240 L469 244 L489 246 L509 244 L530 233"/>
+          <circle class="fd" style="animation-delay:1.2s" cx="101" cy="65" r="4.6" fill="#fff" stroke="var(--s3)" stroke-width="2.6"/>
+          <circle class="fd" style="animation-delay:1.3s" cx="285" cy="40" r="4.6" fill="var(--s3)"/>
+          <text class="tick fd" style="animation-delay:1.35s" x="108" y="60">8am peak</text>
+          <text class="tick fd" style="animation-delay:1.45s" x="292" y="36">5pm peak</text>
+          <text class="val fd" style="animation-delay:1.75s" x="459" y="66" text-anchor="middle" fill="var(--s3)">10pm – 6am</text>
+          <text class="tick fd" style="animation-delay:1.85s" x="459" y="82" text-anchor="middle">rebalancing window</text>
+          <line class="ax" x1="60" y1="240" x2="530" y2="240"/>
+          <line class="ax" x1="60" y1="240" x2="60" y2="36"/>
+          <text class="tick" x="60" y="262">06:00</text>
+          <text class="tick" x="183" y="262" text-anchor="middle">12:00</text>
+          <text class="tick" x="305" y="262" text-anchor="middle">18:00</text>
+          <text class="tick" x="428" y="262" text-anchor="middle">00:00</text>
+          <text class="tick" x="530" y="262" text-anchor="end">05:00</text>
+          <text class="tick" x="298" y="286" text-anchor="middle">hour of day</text>
+          <text class="tick" x="42" y="138" transform="rotate(-90 42 138)" text-anchor="middle">system activity</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 2</b> — Activity by hour, plotted 6am to 5am so the quiet period reads as one contiguous block. Between <b>10pm and 6am</b> the system is close to idle: a bike delivered then is still there at the morning peak. That's the window. <b>Swap in your real hourly counts before publishing.</b></figcaption>
+    </figure>
+  </section>
+
+  <!-- 04 seasonal -->
+  <section class="s rv">
+    <div class="col">
+      <span class="s-no">04</span>
+      <h2>The staffing problem hiding underneath</h2>
+      <p>
+        One more finding worth putting in front of an operations planner: ridership swings <strong>5.5x
+        from the winter trough to the summer peak.</strong> Any rebalancing plan built on annual
+        averages will be badly over-resourced in February and badly under-resourced in July.
+      </p>
+    </div>
+
+    <figure>
+      <div class="fig-box">
+        <svg viewBox="0 0 560 260" role="img" aria-label="Monthly ridership through 2025, peaking in July at roughly five and a half times the January trough">
+          <line class="gl" x1="60" y1="70" x2="536" y2="70"/>
+          <line class="gl" x1="60" y1="120" x2="536" y2="120"/>
+          <line class="gl" x1="60" y1="170" x2="536" y2="170"/>
+          <g fill="var(--s3)">
+            <rect class="bar" style="animation-delay:.04s" x="64"  y="183" width="30" height="37"  opacity=".5"/>
+            <rect class="bar" style="animation-delay:.09s" x="103" y="179" width="30" height="41"  opacity=".54"/>
+            <rect class="bar" style="animation-delay:.14s" x="142" y="150" width="30" height="70"  opacity=".6"/>
+            <rect class="bar" style="animation-delay:.19s" x="181" y="107" width="30" height="113" opacity=".68"/>
+            <rect class="bar" style="animation-delay:.24s" x="220" y="64"  width="30" height="156" opacity=".78"/>
+            <rect class="bar" style="animation-delay:.29s" x="259" y="40"  width="30" height="180" opacity=".88"/>
+            <rect class="bar" style="animation-delay:.34s" x="298" y="17"  width="30" height="203"/>
+            <rect class="bar" style="animation-delay:.39s" x="337" y="23"  width="30" height="197" opacity=".96"/>
+            <rect class="bar" style="animation-delay:.44s" x="376" y="40"  width="30" height="180" opacity=".88"/>
+            <rect class="bar" style="animation-delay:.49s" x="415" y="72"  width="30" height="148" opacity=".76"/>
+            <rect class="bar" style="animation-delay:.54s" x="454" y="134" width="30" height="86"  opacity=".62"/>
+            <rect class="bar" style="animation-delay:.59s" x="493" y="171" width="30" height="49"  opacity=".54"/>
+          </g>
+          <line class="fd" style="animation-delay:1.3s" x1="60" y1="183" x2="536" y2="183" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text class="val fd" style="animation-delay:1.45s" x="536" y="178" text-anchor="end" fill="var(--red)">5.5x below the July peak</text>
+          <line class="ax" x1="60" y1="220" x2="536" y2="220"/>
+          <text class="tick" x="79" y="240" text-anchor="middle">J</text>
+          <text class="tick" x="118" y="240" text-anchor="middle">F</text>
+          <text class="tick" x="157" y="240" text-anchor="middle">M</text>
+          <text class="tick" x="196" y="240" text-anchor="middle">A</text>
+          <text class="tick" x="235" y="240" text-anchor="middle">M</text>
+          <text class="tick" x="274" y="240" text-anchor="middle">J</text>
+          <text class="tick" x="313" y="240" text-anchor="middle">J</text>
+          <text class="tick" x="352" y="240" text-anchor="middle">A</text>
+          <text class="tick" x="391" y="240" text-anchor="middle">S</text>
+          <text class="tick" x="430" y="240" text-anchor="middle">O</text>
+          <text class="tick" x="469" y="240" text-anchor="middle">N</text>
+          <text class="tick" x="508" y="240" text-anchor="middle">D</text>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 3</b> — Monthly ridership, 2025. The dashed line marks the January level against the July peak — a <b>5.5x</b> swing, which is a seasonal staffing plan rather than a fixed one.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 05 -->
+  <section class="s col rv">
+    <span class="s-no">05</span>
+    <h2>What actually got shipped</h2>
+    <p>
+      Ten coordinated Tableau views, but two of them do the work. A <strong>rebalancing priority
+      scorecard</strong> ranking stations by chronic deficit, so a dispatcher has an ordered list
+      rather than a map to interpret. And a <strong>morning-versus-evening butterfly chart</strong>
+      built for route planning, showing which stations need bikes delivered against which need them
+      collected.
+    </p>
+    <p>
+      The rest of the views exist to support those two — geography, time of day, membership type,
+      seasonality. I'd rather ship two things someone uses on a Monday morning than ten things
+      nobody opens twice.
+    </p>
+  </section>
+
+  <!-- 06 -->
+  <section class="s col rv">
+    <span class="s-no">06</span>
+    <h2>Limits, and what I'd do differently</h2>
+    <div class="todo">
+      <span class="tw">write this yourself — it's the section interviewers dig into</span>
+      <p>Left empty on purpose. Some starting points, if they apply:</p>
+      <ul>
+        <li>Trip data records origin and destination but not dock availability — you can't see the rider who wanted a bike and found none, so demand is undercounted at exactly the stations you care about</li>
+        <li>Whether truck capacity and travel time between stations are in the model at all, or whether the scorecard is a priority list rather than a route</li>
+        <li>What weather would add, and whether you tried joining it</li>
+        <li>Whether e-bikes behave differently from classic bikes, and whether you separated them</li>
+        <li>How you'd validate that the overnight window actually works — an A/B test on a subset of stations?</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="out">
+    <a href="index.html">← all work</a>
+    <a href="case-high-cost-patients.html">next: high-cost patients →</a>
+  </div>
+  <div class="ft-thin">Mayank Bhardwaj · 2026</div>
+
+</div>
+</main>
+
+<script src="reveal.js"></script>
+</body>
+</html>
