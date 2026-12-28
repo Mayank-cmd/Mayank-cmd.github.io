@@ -245,6 +245,7 @@ td:first-child{font-family:var(--type);font-size:13px;color:var(--pen);white-spa
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .sec-hd p{max-width:44ch}
+.photo{display:block;width:100%;height:auto;border:1px solid var(--grid-hard);margin-bottom:20px}
 .more{margin-top:72px}
 .more h2{font-size:32px;margin-bottom:14px}
 .row{display:grid;grid-template-columns:150px 1fr 190px 110px;gap:8px 28px;align-items:baseline;padding:18px 0;border-top:1px dotted var(--grid-hard);--c:var(--pen)}
